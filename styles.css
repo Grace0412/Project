@@ -1,0 +1,940 @@
+:root {
+  --bg: #0a0b12;
+  --bg-card: #141622;
+  --border: #2a2d42;
+  --text: #e8eaf4;
+  --muted: #8b90a8;
+  --accent: #c51162;
+  --accent-glow: rgba(197, 17, 98, 0.35);
+  --cyan: #00e5ff;
+  --lime: #76ff03;
+  --gold: #ffd54f;
+  --mafia: #ef5350;
+  --angel: #42a5f5;
+  --detective: #ab47bc;
+  --villager: #66bb6a;
+  --radius: 12px;
+  --font: "Outfit", system-ui, sans-serif;
+  --display: "Bebas Neue", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(1px 1px at 10% 20%, #fff8, transparent),
+    radial-gradient(1px 1px at 80% 40%, #fff6, transparent),
+    radial-gradient(1.5px 1.5px at 50% 80%, #fff5, transparent),
+    radial-gradient(ellipse at 50% 0%, #1a1030 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 100%, #0d1a2e 0%, transparent 40%);
+  z-index: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.top-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: rgba(10, 11, 18, 0.85);
+  backdrop-filter: blur(8px);
+}
+
+.logo {
+  font-family: var(--display);
+  font-size: 2rem;
+  letter-spacing: 0.2em;
+  margin: 0;
+  color: var(--cyan);
+  text-shadow: 0 0 24px rgba(0, 229, 255, 0.4);
+}
+
+.audio-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.btn-icon:hover {
+  border-color: var(--cyan);
+}
+
+.btn-icon.active {
+  border-color: var(--cyan);
+  background: rgba(0, 229, 255, 0.12);
+}
+
+.volume-wrap input {
+  width: 80px;
+  accent-color: var(--cyan);
+}
+
+.game-layout {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.game-layout.with-chat #app {
+  flex: 1;
+  min-width: 0;
+  max-width: 640px;
+}
+
+.game-layout.with-mafia-chat {
+  max-width: 1320px;
+}
+
+.chat-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 320px;
+  flex-shrink: 0;
+}
+
+.chat-column.hidden {
+  display: none;
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.game-layout:not(.with-chat) #app {
+  padding: 0;
+}
+
+.screen {
+  display: none;
+  animation: fadeIn 0.35s ease;
+}
+
+.screen.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+#screen-welcome.active {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 720px) {
+  #screen-welcome.active {
+    grid-template-columns: 1fr 240px;
+    align-items: start;
+  }
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.75rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+.hero-card .tag {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin: 0 0 0.5rem;
+}
+
+.hero-card h2 {
+  font-family: var(--display);
+  font-size: 2.5rem;
+  letter-spacing: 0.04em;
+  margin: 0 0 0.75rem;
+  line-height: 1.1;
+}
+
+.lead {
+  color: var(--muted);
+  margin: 0 0 1.5rem;
+}
+
+.start-form label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+.start-form input {
+  width: 100%;
+  max-width: 280px;
+  padding: 0.65rem 0.85rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.start-form input:focus {
+  outline: 2px solid var(--cyan);
+  outline-offset: 1px;
+}
+
+.roles-preview {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.roles-preview h3 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin: 0 0 0.75rem;
+}
+
+.roles-preview ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.roles-preview li {
+  font-size: 0.9rem;
+  padding: 0.4rem 0;
+  color: var(--muted);
+}
+
+.role-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  margin-right: 0.35rem;
+}
+
+.role-badge.mafia {
+  background: rgba(239, 83, 80, 0.2);
+  color: var(--mafia);
+}
+
+.role-badge.angel {
+  background: rgba(66, 165, 245, 0.2);
+  color: var(--angel);
+}
+
+.role-badge.detective {
+  background: rgba(171, 71, 188, 0.2);
+  color: var(--detective);
+}
+
+.role-badge.villager {
+  background: rgba(102, 187, 106, 0.2);
+  color: var(--villager);
+}
+
+.btn-primary,
+.btn-ghost {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.7rem 1.4rem;
+  border-radius: 8px;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.1s, box-shadow 0.15s;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #880e4f);
+  color: #fff;
+  box-shadow: 0 4px 20px var(--accent-glow);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  margin-left: 0.5rem;
+}
+
+.phase-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  margin: 0 0 0.5rem;
+}
+
+.phase-label.night {
+  color: #7986cb;
+}
+
+.phase-label.day {
+  color: var(--gold);
+}
+
+.phase-label.vote {
+  color: var(--mafia);
+}
+
+.role-card {
+  text-align: center;
+  max-width: 420px;
+  margin: 2rem auto;
+}
+
+.role-card h2 {
+  font-family: var(--display);
+  font-size: 3rem;
+  margin: 0.25rem 0;
+  letter-spacing: 0.08em;
+}
+
+.role-card.mafia h2 {
+  color: var(--mafia);
+}
+
+.role-card.angel h2 {
+  color: var(--angel);
+}
+
+.role-card.detective h2 {
+  color: var(--detective);
+}
+
+.role-card.villager h2 {
+  color: var(--villager);
+}
+
+.role-desc {
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+}
+
+.story {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  margin: 1rem 0 1.5rem;
+}
+
+.story p {
+  margin: 0 0 1rem;
+}
+
+.hint-box {
+  background: rgba(171, 71, 188, 0.12);
+  border: 1px solid var(--detective);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.6rem;
+  margin: 1.25rem 0;
+}
+
+.action-grid.hidden {
+  display: none;
+}
+
+.player-btn {
+  font: inherit;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.player-btn:hover:not(:disabled) {
+  border-color: var(--cyan);
+}
+
+.player-btn.selected {
+  border-color: var(--cyan);
+  background: rgba(0, 229, 255, 0.1);
+}
+
+.player-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.player-btn .name {
+  font-weight: 600;
+  display: block;
+}
+
+.player-btn .meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.player-btn.dead {
+  text-decoration: line-through;
+  opacity: 0.4;
+}
+
+.muted {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.player-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.chip {
+  font-size: 0.8rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+
+.chip.you {
+  border-color: var(--cyan);
+}
+
+.chip.dead {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.vote-breakdown {
+  margin: 1rem 0;
+}
+
+.vote-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.final-roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.5rem;
+  margin: 1.25rem 0;
+  text-align: left;
+}
+
+.final-role-item {
+  font-size: 0.85rem;
+  padding: 0.5rem;
+  background: var(--bg);
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.final-role-item .role {
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.footer {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 1rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+}
+
+.gameover-card h2 {
+  font-family: var(--display);
+  font-size: 2.5rem;
+  letter-spacing: 0.06em;
+}
+
+.gameover-card.win h2 {
+  color: var(--lime);
+}
+
+.gameover-card.lose h2 {
+  color: var(--mafia);
+}
+
+.partner-box {
+  background: rgba(239, 83, 80, 0.12);
+  border: 1px solid var(--mafia);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  margin: 0 0 1.25rem;
+  font-weight: 600;
+  color: #ffcdd2;
+}
+
+.backstory-box {
+  text-align: left;
+  background: rgba(0, 229, 255, 0.06);
+  border: 1px solid rgba(0, 229, 255, 0.25);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  margin: 0 0 1.25rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.backstory-box strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--cyan);
+  margin-bottom: 0.4rem;
+}
+
+.town-roster {
+  margin: 1.25rem 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.town-roster summary {
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--cyan);
+  list-style: none;
+}
+
+.town-roster summary::-webkit-details-marker {
+  display: none;
+}
+
+.town-roster[open] summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.roster-list {
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.roster-item {
+  padding: 0.65rem 0.75rem;
+  border-radius: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.roster-item.dead {
+  opacity: 0.45;
+}
+
+.roster-item .roster-name {
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.25rem;
+}
+
+.roster-item .roster-name.you {
+  color: var(--cyan);
+}
+
+.hint-tied {
+  border-left: 3px solid var(--gold);
+  padding-left: 0.75rem;
+}
+
+.story.wild {
+  font-size: 1.08rem;
+}
+
+.story.wild em {
+  color: var(--gold);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.discuss-card {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.phase-label.discuss {
+  color: #81c784;
+}
+
+.chat-column:not(.hidden) {
+  position: sticky;
+  top: 5rem;
+  max-height: calc(100vh - 6rem);
+  overflow-y: auto;
+}
+
+.town-chat {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+.town-chat.hidden,
+.mafia-chat.hidden {
+  display: none;
+}
+
+.mafia-chat {
+  width: 100%;
+  background: #1a0f14;
+  border: 1px solid var(--mafia);
+  border-radius: var(--radius);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(239, 83, 80, 0.15);
+}
+
+.mafia-chat-header h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  letter-spacing: 0.1em;
+  color: var(--mafia);
+}
+
+.mafia-partner-label {
+  margin: 0.35rem 0 0.15rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #ffcdd2;
+}
+
+.mafia-chat .chat-sub {
+  margin: 0 0 0.65rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.mafia-feed {
+  min-height: 160px;
+  max-height: 260px;
+  border-color: rgba(239, 83, 80, 0.35);
+  background: #0f0a0c;
+}
+
+.chat-msg.mafia-partner {
+  align-self: flex-start;
+  background: rgba(239, 83, 80, 0.12);
+  border: 1px solid rgba(239, 83, 80, 0.4);
+}
+
+.chat-msg.mafia-you {
+  align-self: flex-end;
+  background: rgba(197, 17, 98, 0.2);
+  border: 1px solid rgba(197, 17, 98, 0.45);
+}
+
+.chat-msg.mafia-partner .speaker,
+.chat-msg.mafia-you .speaker {
+  color: #ef9a9a;
+}
+
+.btn-mafia {
+  background: linear-gradient(135deg, var(--mafia), #b71c1c);
+  box-shadow: 0 4px 16px rgba(239, 83, 80, 0.3);
+}
+
+.town-chat-header h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+}
+
+.chat-sub {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.chat-online {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.chat-online .online-name {
+  font-size: 0.72rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.chat-online .online-name.you {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.town-chat .chat-feed {
+  flex: 1;
+  min-height: 200px;
+  max-height: 420px;
+}
+
+.chat-feed {
+  height: 280px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.chat-msg {
+  max-width: 92%;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  animation: fadeIn 0.25s ease;
+}
+
+.chat-msg.bot {
+  align-self: flex-start;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+
+.chat-msg.you {
+  align-self: flex-end;
+  background: rgba(0, 229, 255, 0.12);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+}
+
+.chat-msg .speaker {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}
+
+.chat-msg.system {
+  align-self: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-style: italic;
+  border: none;
+  background: transparent;
+  text-align: center;
+}
+
+.rumor-box {
+  background: rgba(255, 213, 79, 0.08);
+  border: 1px dashed var(--gold);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+}
+
+.rumor-box strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  margin-bottom: 0.35rem;
+}
+
+.chat-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.chat-form input {
+  flex: 1;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.chat-form input:focus {
+  outline: 2px solid var(--cyan);
+}
+
+.discuss-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.round-hint {
+  background: rgba(255, 213, 79, 0.1);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  padding: 1rem 1.1rem;
+  margin: 1.25rem 0;
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.round-hint strong {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+}
+
+.round-hint .muted {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .game-layout.with-chat {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .chat-column {
+    width: 100%;
+  }
+
+  .town-chat,
+  .mafia-chat {
+    width: 100%;
+    position: relative;
+    top: 0;
+    max-height: none;
+  }
+
+  .game-layout.with-chat #app {
+    max-width: none;
+  }
+
+  .town-chat .chat-feed,
+  .mafia-feed {
+    max-height: 220px;
+  }
+}

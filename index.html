@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mafia — Night & Day</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+
+  <header class="top-bar">
+    <h1 class="logo">MAFIA</h1>
+    <div class="audio-controls">
+      <button type="button" id="btn-music" class="btn-icon" title="Toggle music" aria-pressed="true">
+        <span class="icon-music" aria-hidden="true">♪</span>
+      </button>
+      <button type="button" id="btn-silence" class="btn-icon active" title="Silence" aria-pressed="false">
+        <span aria-hidden="true">🔇</span>
+      </button>
+      <label class="volume-wrap">
+        <span class="sr-only">Volume</span>
+        <input type="range" id="volume" min="0" max="100" value="40" />
+      </label>
+    </div>
+  </header>
+
+  <div id="game-layout" class="game-layout">
+  <main id="app">
+    <!-- Welcome -->
+    <section id="screen-welcome" class="screen active">
+      <div class="card hero-card">
+        <p class="tag">11 players · 2 mafia · 1 angel · 1 detective</p>
+        <h2>Who survives the night?</h2>
+        <p class="lead">
+          You join a table of ten strangers. Each night the mafia strike; the angel may save one soul.
+          Each stranger has a backstory. Clues may connect to what you know about them — or mislead you.
+          Chat before you vote, and watch for end-of-round hints. Find the mafia before they outnumber the town.
+        </p>
+        <form id="form-start" class="start-form">
+          <label for="player-name">Your name</label>
+          <input type="text" id="player-name" placeholder="Enter your name" maxlength="20" required autocomplete="nickname" />
+          <button type="submit" class="btn-primary">Start game</button>
+        </form>
+      </div>
+      <aside class="roles-preview">
+        <h3>Roles</h3>
+        <ul>
+          <li><span class="role-badge mafia">Mafia</span> Kill at night (×2)</li>
+          <li><span class="role-badge angel">Angel</span> Save one target per night</li>
+          <li><span class="role-badge detective">Detective</span> Learn if someone is mafia</li>
+          <li><span class="role-badge villager">Villager</span> Vote by day only</li>
+        </ul>
+      </aside>
+    </section>
+
+    <!-- Role reveal -->
+    <section id="screen-role" class="screen">
+      <div class="card role-card" id="role-card">
+        <p class="phase-label">Your secret role</p>
+        <h2 id="role-title">—</h2>
+        <p id="role-desc" class="role-desc"></p>
+        <p id="role-partner" class="partner-box hidden"></p>
+        <div id="role-backstory" class="backstory-box hidden"></div>
+        <button type="button" id="btn-continue-night" class="btn-primary">Begin night 1</button>
+      </div>
+    </section>
+
+    <!-- Night -->
+    <section id="screen-night" class="screen">
+      <div class="card">
+        <p class="phase-label night">Night <span id="night-num">1</span></p>
+        <h2 id="night-heading">The town sleeps…</h2>
+        <p id="night-instruction" class="lead"></p>
+        <div id="night-actions" class="action-grid hidden"></div>
+        <p id="night-wait" class="muted hidden">Other players are acting…</p>
+        <button type="button" id="btn-night-confirm" class="btn-primary hidden">Confirm</button>
+        <button type="button" id="btn-night-skip" class="btn-ghost hidden">Skip (do nothing)</button>
+      </div>
+      <div class="player-strip" id="night-players"></div>
+    </section>
+
+    <!-- Day story -->
+    <section id="screen-day" class="screen">
+      <div class="card story-card">
+        <p class="phase-label day">Day <span id="day-num">1</span></p>
+        <h2>Morning in town</h2>
+        <article id="story-text" class="story"></article>
+        <div id="detective-hint" class="hint-box hidden"></div>
+        <details id="town-roster" class="town-roster">
+          <summary>Meet the town — everyone's backstory</summary>
+          <div id="roster-list" class="roster-list"></div>
+        </details>
+        <button type="button" id="btn-to-discuss" class="btn-primary">Debate in the square (chat open →)</button>
+      </div>
+    </section>
+
+    <!-- Discussion (debate before vote) -->
+    <section id="screen-discuss" class="screen">
+      <div class="card discuss-card">
+        <p class="phase-label discuss">Town square</p>
+        <h2>Debate before the vote</h2>
+        <p class="lead">Use the town chat on the right — everyone alive can message. When you're ready, open the vote.</p>
+        <div id="rumor-hint" class="rumor-box hidden"></div>
+        <div class="discuss-actions">
+          <button type="button" id="btn-more-chatter" class="btn-ghost">Get everyone talking</button>
+          <button type="button" id="btn-to-vote" class="btn-primary">Open the vote</button>
+        </div>
+      </div>
+      <div class="player-strip" id="discuss-players"></div>
+    </section>
+
+    <!-- Vote -->
+    <section id="screen-vote" class="screen">
+      <div class="card">
+        <p class="phase-label vote">Town vote</p>
+        <h2>Who do you suspect?</h2>
+        <p class="lead">Keep chatting if you need to — then pick someone to eliminate. Ties mean no banishment.</p>
+        <div id="vote-actions" class="action-grid"></div>
+        <button type="button" id="btn-vote-confirm" class="btn-primary" disabled>Cast vote</button>
+      </div>
+      <div class="player-strip" id="vote-players"></div>
+    </section>
+
+    <!-- Vote result -->
+    <section id="screen-result" class="screen">
+      <div class="card">
+        <p class="phase-label">Vote result</p>
+        <h2 id="result-title">—</h2>
+        <p id="result-text" class="story"></p>
+        <div id="vote-breakdown" class="vote-breakdown"></div>
+        <div id="round-hint" class="round-hint hidden"></div>
+        <button type="button" id="btn-next-night" class="btn-primary">Next night</button>
+      </div>
+    </section>
+
+    <!-- Game over -->
+    <section id="screen-over" class="screen">
+      <div class="card gameover-card">
+        <h2 id="over-title">Game over</h2>
+        <p id="over-text" class="story"></p>
+        <div id="final-roles" class="final-roles"></div>
+        <button type="button" id="btn-play-again" class="btn-primary">Play again</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="chat-column" class="chat-column hidden">
+    <aside id="town-chat-panel" class="town-chat hidden" aria-label="Town chat">
+      <div class="town-chat-header">
+        <h3>Town chat</h3>
+        <p class="chat-sub">Message everyone before you vote.</p>
+      </div>
+      <div id="chat-online" class="chat-online"></div>
+      <div id="chat-feed" class="chat-feed" role="log" aria-live="polite"></div>
+      <form id="form-chat" class="chat-form">
+        <input type="text" id="chat-input" placeholder="Message the town…" maxlength="200" autocomplete="off" />
+        <button type="submit" class="btn-primary">Send</button>
+      </form>
+    </aside>
+
+    <aside id="mafia-chat-panel" class="mafia-chat hidden" aria-label="Mafia private chat">
+      <div class="mafia-chat-header">
+        <h3>Mafia channel</h3>
+        <p id="mafia-partner-label" class="mafia-partner-label">Partner: —</p>
+        <p class="chat-sub">Private. Only you and your partner can see this.</p>
+      </div>
+      <div id="mafia-chat-feed" class="chat-feed mafia-feed" role="log" aria-live="polite"></div>
+      <form id="form-mafia-chat" class="chat-form">
+        <input type="text" id="mafia-chat-input" placeholder="Message your partner…" maxlength="200" autocomplete="off" />
+        <button type="submit" class="btn-primary btn-mafia">Send</button>
+      </form>
+    </aside>
+  </div>
+  </div>
+
+  <footer class="footer">
+    <span id="alive-count">—</span> alive · <span id="phase-hint">—</span>
+  </footer>
+
+  <script src="game.js"></script>
+</body>
+</html>
